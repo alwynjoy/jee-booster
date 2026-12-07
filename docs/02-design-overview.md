@@ -149,7 +149,6 @@ Format:
 phy:jm2026t200:001
 math:jm2027t200:014
 chem:jm2027t200:003
-usr:phy:<uuid>
 ```
 
 - Re-imports upsert the same ID.
@@ -157,7 +156,6 @@ usr:phy:<uuid>
 - Retired questions remain in the table with `status = retired`.
 - Coverage, bookmarks, mistakes and old attempts therefore survive content updates.
 - If a source has no stable question number, a content-hash-based ID is used.
-- User-authored questions use the `usr:` namespace and a stable UUID.
 
 ### 4.5 Attempt integrity
 
@@ -486,7 +484,7 @@ qa_report.json
 | `yearly` | A new year’s PYQ collection |
 | `topical` | Additional questions for one or more chapters |
 | `subject_expansion` | A new subject or a large subject update |
-| `custom` | User/teacher-authored questions, including CSV/JSON imports |
+| `custom` | Externally built user/teacher pack |
 
 Multiple packs can target the same subject and chapter. Questions are additive; a pack never replaces the bank.
 
@@ -509,7 +507,7 @@ Multiple packs can target the same subject and chapter. Questions are additive; 
 - Installer bundles a `seed.jeepack`.
 - First launch imports the seed.
 - App update imports a newer bundled pack automatically.
-- Settings → Content Packs allows manual `.jeepack` import.
+- Settings → Content pack allows manual `.jeepack` import.
 - Content packs are additive; student data is untouched.
 
 ### 6.5 Corrections and removals
@@ -602,32 +600,19 @@ The schema is subject-agnostic from the first release.
 
 ### 7.2 Adding more questions to a subject
 
-Supported through two additive paths:
+Supported through additive content packs:
 
-1. **Official yearly/topical packs** — new PDFs processed through the ingestion pipeline.
-2. **Custom pack/CSV/JSON import** — bulk content prepared externally and imported into the app.
+- Official yearly/topical packs produced by the ingestion pipeline.
+- Externally built user/teacher packs that follow the `.jeepack` format.
 
-There is no in-app question editor. Corrections, LaTeX fixes, chapter remapping and OCR re-runs happen in the build-time Python/QA tools. The app is read-only for question content.
+Packs are installed from Settings → Content pack. The preview reports new,
+updated, unchanged and retired questions, duplicates, test-eligible questions and
+assets. Import upserts matching question IDs, retires removed IDs, installs
+figures and preserves student data.
 
-Custom question import fields:
-
-```
-subject, chapter, type, stem_md,
-option_a_md … option_d_md, answer,
-answer_values, year, solution_url,
-figure_paths, tags
-```
-
-Validation before commit:
-
-- subject and chapter exist
-- MCQ has four options; numerical has none
-- answer exists and is compatible with type
-- LaTeX delimiters balanced
-- figure paths resolve
-- duplicate fingerprint check
-
-Custom questions use `usr:` IDs, live in a `My Questions` collection, and participate in chapter selection, weights, coverage, practice and review exactly like bundled questions. User content can be exported separately from progress.
+There is no in-app question editor or CSV/JSON question import. Corrections,
+LaTeX fixes, chapter remapping and OCR re-runs happen in the build-time Python/QA
+tools. The app is read-only for question content.
 
 ### 7.3 Chemistry rendering
 
@@ -1077,7 +1062,6 @@ question_reports table present
 - C11 Markdown key parses 260 answers across 16 chapters
 - C11 MCQ/MSQ/numerical/text classification
 - C11 written solutions join correctly to OCR questions
-- custom CSV/JSON import validation
 - chemistry reaction/`mhchem` transcription sample
 
 **Frontend**
@@ -1088,7 +1072,7 @@ question_reports table present
 - numerical keypad validation
 - result filtering
 - content-pack import preview
-- custom question import preview
+- content-pack import refreshes subject counts
 - read-only Question Browser search/filter/report
 - packaged-build image from app-data assets renders through `convertFileSrc`
 - CSP allows `asset:`, `http://asset.localhost` and `https://asset.localhost`
@@ -1175,7 +1159,7 @@ GitHub Actions matrix:
 | M8 | Windows/macOS installers, manual release QA, release candidate |
 | M9 | Multi-subject foundation + Mathematics content |
 | M10 | Chemistry content, `mhchem` rendering and QA |
-| M11 | Official expansion packs + custom question import |
+| M11 | Official expansion packs + content pack import UI |
 | M12 | Read-only Question Browser and report-question flag |
 
 ---
@@ -1210,10 +1194,9 @@ GitHub Actions matrix:
 | 24 | 2,187 ready questions at launch | C1–C11, C14, C15 |
 | 25 | Subject-agnostic schema and per-subject blueprints | Add Maths/Chemistry without rewrites |
 | 26 | Additive yearly/topical/subject-expansion packs | Grow each subject’s bank over time |
-| 27 | Custom CSV/JSON question import, no in-app editor | Bulk additions without shipping content-editing UI |
+| 27 | Content pack import only; no in-app editor or CSV/JSON question import | Keeps content authoritative and avoids a second import format |
 | 28 | Subject-level allocation before chapter weights | Correct mixed-subject tests |
 | 29 | `mhchem` for Chemistry rendering | Proper reactions and formulae |
-| 30 | User questions use `usr:` IDs | Stable coverage/bookmarks/history |
 | 31 | Coverage rollover is append-only; never delete rows | Preserve `seen_count`/`last_seen_at` for LRU and cross-mode preference |
 | 32 | Select from the minimum cycle in scope; cap when insufficient | Guarantees no-repeat in each mode/scope |
 | 33 | Reset advances cycle instead of deleting coverage | Fresh pass with history intact |

@@ -130,10 +130,12 @@ Run once per release candidate on both macOS and Windows unless a step is platfo
 
 ## 11. Content management
 
-- [ ] Settings shows installed content version and packs.
-- [ ] `.jeepack` import preview shows new/updated/retired/duplicate counts.
+- [ ] Settings groups storage details and content pack import in one panel.
+- [ ] Browse opens a `.jeepack` file picker.
+- [ ] Validate shows pack ID, version, new/updated/unchanged/retired, duplicates, test-eligible and asset counts.
 - [ ] Invalid pack is rejected without changing the database.
-- [ ] Valid pack adds questions and assets.
+- [ ] Valid pack adds/updates questions and assets.
+- [ ] Home subject and question counts refresh after import.
 - [ ] Corrections keep stable IDs.
 - [ ] Retired question remains resolvable in old attempts.
 - [ ] Dedupe report is clean after import.

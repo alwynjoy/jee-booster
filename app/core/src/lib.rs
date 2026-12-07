@@ -4,7 +4,6 @@ pub mod browse;
 pub mod chapters;
 pub mod collections;
 pub mod coverage;
-pub mod custom_import;
 pub mod db;
 pub mod error;
 pub mod import;
@@ -43,10 +42,6 @@ pub use collections::{CollectionEntry, collections};
 pub use coverage::{
     ChapterProgress, CoverageProgress, CoverageRow, coverage_rows, progress, record_selected,
     release_attempt, reserve_questions, reserved_question_ids, reset_coverage,
-};
-pub use custom_import::{
-    CustomImportPreview, CustomImportResult, CustomRowResult, import_custom_questions,
-    preview_custom_import,
 };
 pub use db::{SCHEMA_VERSION, open, open_in_memory, schema_version};
 pub use error::{CoreError, Result};

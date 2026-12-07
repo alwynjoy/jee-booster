@@ -12,7 +12,7 @@ Offline JEE Physics CBT and practice app built with Tauri, React and Rust.
 - Practice mode with instant answer and solution checks
 - Results, question-wise review, history, mistakes and bookmarks
 - Progress export/import
-- Settings-based JSON/JSONL/CSV question import with explicit mode tags
+- Settings-based `.jeepack` content pack import
 - Multi-subject framework for Physics, Mathematics and Chemistry
 - Local-only data; no telemetry or runtime network calls
 
@@ -67,7 +67,7 @@ and 779 figures, imported into SQLite on first launch.
 Source PDFs (`qbank/`), OCR caches and intermediate extraction output are not
 included because they are copyrighted or large pipeline artifacts.
 
-You can add your own questions from **Settings → Import questions**, or point the
+You can install additional packs from **Settings → Content pack**, or point the
 app at an alternative pack:
 
 ```bash

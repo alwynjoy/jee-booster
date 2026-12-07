@@ -62,12 +62,13 @@ submitting releases the reserved questions and records no coverage. Practice
 runs one question at a time with instant answer/solution reveal and separate
 coverage.
 
-## Question import
+## Content pack import
 
-Settings can browse for and validate local JSON, JSONL or CSV question files. Rows
-must include explicit mode tags (`mini`, `chapter`, `custom`, `rank_booster`,
-`practice`); Rank Booster membership is never inferred automatically. Imported
-questions use `usr:` IDs and enter the `My Questions` collection.
+Settings → Content pack browses for a `.jeepack` file and shows a preview before
+import: pack ID, version, new/updated/unchanged/retired questions, duplicates,
+test-eligible questions and asset count. Importing upserts matching question IDs,
+retires removed IDs, installs figures and keeps student progress by question ID.
+The Home subject counts refresh after a successful import.
 
 ## Rendering
 

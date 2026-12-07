@@ -20,11 +20,6 @@ use jee_booster_core::collections::{CollectionEntry, collections as core_collect
 use jee_booster_core::coverage::{
     CoverageProgress, progress, reset_coverage as core_reset_coverage,
 };
-use jee_booster_core::custom_import::{
-    CustomImportPreview, CustomImportResult,
-    import_custom_questions as core_import_custom_questions,
-    preview_custom_import as core_preview_custom_import,
-};
 use jee_booster_core::import::{self, ImportPreview, ImportResult};
 use jee_booster_core::mistakes::{BookmarkEntry, MistakeEntry};
 use jee_booster_core::mode::Mode;
@@ -129,7 +124,7 @@ pub fn get_app_paths(state: State<'_, AppState>) -> AppPaths {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn preview_content_pack(
     path: String,
     state: State<'_, AppState>,
@@ -138,7 +133,7 @@ pub fn preview_content_pack(
     Ok(preview_import(&conn, &PathBuf::from(path))?)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_content_pack(
     path: String,
     state: State<'_, AppState>,
@@ -607,28 +602,6 @@ pub fn reset_coverage(
 ) -> Result<usize, ApiError> {
     let conn = open(&state)?;
     Ok(core_reset_coverage(&conn, mode, &scope)?)
-}
-
-#[tauri::command]
-pub fn preview_custom_import(
-    path: String,
-    state: State<'_, AppState>,
-) -> Result<CustomImportPreview, ApiError> {
-    let conn = open(&state)?;
-    Ok(core_preview_custom_import(&conn, &PathBuf::from(path))?)
-}
-
-#[tauri::command]
-pub fn import_custom_questions(
-    path: String,
-    state: State<'_, AppState>,
-) -> Result<CustomImportResult, ApiError> {
-    let conn = open(&state)?;
-    Ok(core_import_custom_questions(
-        &conn,
-        &PathBuf::from(path),
-        &state.assets_dir,
-    )?)
 }
 
 #[tauri::command]

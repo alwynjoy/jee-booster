@@ -309,47 +309,18 @@ The schema, content packs and test engine are subject-agnostic from day one. Phy
 - Asset copy and existence validation.
 - Bundled seed pack on first run.
 - Newer bundled pack auto-imports on app update.
-- Student/teacher can import an extra pack from Settings → Content Packs.
+- Student/teacher can import an extra pack from Settings → Content pack.
 
 ### Adding more questions to a subject
 
-Two supported paths:
+Supported through official expansion packs:
 
-1. **Official expansion packs**
-   - New year, new collection, or additional topical questions.
-   - Built through the same PDF ingestion pipeline.
-   - Subject, chapter, answer, figure and solution metadata validated before packing.
-
-2. **Custom question import**
-   - Import a CSV/JSON/JSONL file plus optional figure images.
-   - Required fields: subject, chapter, type, stem, answer, explicit `modes`; optional options, figures, solution link, year.
-- `modes` is explicit per row; Rank Booster is never inferred automatically.
-- Supported modes: `mini`, `chapter`, `custom`, `rank_booster`, `practice`.
-   - Validation screen shows per-row errors before commit.
-   - Imported questions go into a `My Questions` / custom collection.
-   - Stable IDs use a `usr:` prefix.
-   - Custom questions participate in chapter selection, weightage, coverage, practice and review like bundled questions.
-   - User content can be exported separately from progress.
+- New year, new collection, or additional topical questions.
+- Built through the same PDF ingestion pipeline.
+- Subject, chapter, answer, figure and solution metadata validated before packing.
+- Installed from Settings → Content pack.
 
 A lightweight in-app question editor is **not planned at this time**. Corrections, LaTeX fixes, chapter mapping and OCR re-runs are handled by the build-time Python/QA tools. The shipped app remains read-only for question content.
-
-### Custom question format
-
-The importer accepts:
-
-- `subject`
-- `chapter`
-- `type` (`mcq` or `numerical`)
-- `stem_md`
-- `option_a_md` … `option_d_md`
-- `answer`
-- `answer_values`
-- `year` (optional)
-- `solution_url` (optional)
-- `figure_paths` (optional)
-- `tags` (optional)
-
-Every row is validated for chapter existence, option completeness, answer presence and LaTeX sanity before import.
 
 ### New year workflow
 
@@ -424,7 +395,7 @@ A permanent build-time tool, not a temporary script. It is shipped in `tools/` a
 
 ### In-app content screens
 
-- Settings → Content Packs: content version display, installed packs, import/validation report.
+- Settings → Content pack: import preview with new/updated/unchanged/retired, duplicate, test-eligible and asset counts, plus the import result.
 - Read-only Question Browser with search and filters.
 - “Report question” action that stores a local flag for later build-time review.
 - No in-app editing, OCR re-run, or answer correction.
@@ -526,8 +497,7 @@ A permanent build-time tool, not a temporary script. It is shipped in `tools/` a
 ### More questions for every subject
 
 - Official expansion packs for new years, new collections and additional topical questions.
-- Custom CSV/JSON question import with images and answer validation.
-- User-created questions in a `My Questions` collection.
+- Content pack import from Settings with preview, update, retire and asset counts.
 - Multiple packs per subject; content grows additively.
 - Coverage automatically treats newly imported questions as unseen.
 - Read-only in-app Question Browser with a report-question flag.

@@ -25,5 +25,4 @@ pack can be supplied explicitly:
 JEE_BOOSTER_SEED_PACK=/absolute/path/to/seed.jeepack npm run tauri dev
 ```
 
-Custom questions can be imported from **Settings → Import questions** using JSON,
-JSONL or CSV.
+Additional packs can be installed from **Settings → Content pack**.

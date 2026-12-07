@@ -9,8 +9,8 @@ vi.mock("@tauri-apps/plugin-dialog", () => ({
 vi.mock("../lib/commands", () => ({
   getCoverageProgress: vi.fn(),
   getSettings: vi.fn(),
-  importCustomQuestions: vi.fn(),
-  previewCustomImport: vi.fn(),
+  importContentPack: vi.fn(),
+  previewContentPack: vi.fn(),
   resetCoverage: vi.fn(),
 }));
 
@@ -18,8 +18,8 @@ import { open } from "@tauri-apps/plugin-dialog";
 import {
   getCoverageProgress,
   getSettings,
-  importCustomQuestions,
-  previewCustomImport,
+  importContentPack,
+  previewContentPack,
   resetCoverage,
 } from "../lib/commands";
 import { SettingsPage } from "./SettingsPage";
@@ -36,6 +36,8 @@ const coverage: CoverageProgress = {
 };
 
 describe("SettingsPage", () => {
+  const onContentChanged = vi.fn();
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getSettings).mockResolvedValue({
@@ -45,9 +47,7 @@ describe("SettingsPage", () => {
     vi.mocked(resetCoverage).mockResolvedValue(40);
   });
 
-  it("allows browsing for an import file", async () => {
-    vi.mocked(open).mockResolvedValue("/tmp/selected-questions.json");
-
+  const renderPage = () =>
     render(
       <SettingsPage
         paths={{
@@ -57,78 +57,82 @@ describe("SettingsPage", () => {
           questionCount: 2187,
         }}
         error={null}
+        onContentChanged={onContentChanged}
       />,
     );
+
+  it("browses for a content pack file", async () => {
+    vi.mocked(open).mockResolvedValue("/tmp/physics.jeepack");
+
+    renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: /browse/i }));
     await waitFor(() =>
-      expect(screen.getByLabelText(/question file/i)).toHaveValue(
-        "/tmp/selected-questions.json",
+      expect(screen.getByLabelText(/content pack file/i)).toHaveValue(
+        "/tmp/physics.jeepack",
       ),
+    );
+    expect(open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: [{ name: "Content packs", extensions: ["jeepack"] }],
+      }),
     );
   });
 
-  it("validates and imports questions with explicit mode tags", async () => {
-    vi.mocked(previewCustomImport).mockResolvedValue({
-      source: "/tmp/questions.json",
-      rows: [
-        {
-          row: 1,
-          id: "usr:1",
-          subject: "Mathematics",
-          chapter: "Algebra",
-          modes: ["rank_booster"],
-          errors: [],
-          duplicate: false,
-        },
-      ],
-      validCount: 1,
-      errorCount: 0,
-      duplicateCount: 0,
+  it("validates and imports a content pack", async () => {
+    vi.mocked(previewContentPack).mockResolvedValue({
+      packId: "seed-physics-0.1.0",
+      version: "0.1.0",
+      questions: 2187,
+      newQuestions: 10,
+      updatedQuestions: 5,
+      unchangedQuestions: 2172,
+      retiredQuestions: 0,
+      duplicates: 66,
+      needsReview: 0,
+      testEligible: 2118,
+      assets: 2966,
     });
-    vi.mocked(importCustomQuestions).mockResolvedValue({
-      imported: 1,
-      skippedDuplicates: 0,
-      ids: ["usr:1"],
+    vi.mocked(importContentPack).mockResolvedValue({
+      packId: "seed-physics-0.1.0",
+      version: "0.1.0",
+      newQuestions: 10,
+      updatedQuestions: 5,
+      unchangedQuestions: 2172,
+      retiredQuestions: 0,
+      assets: 2966,
     });
 
-    render(
-      <SettingsPage
-        paths={{
-          dataDir: "/tmp/jee-booster",
-        }}
-        meta={{
-          questionCount: 2187,
-        }}
-        error={null}
-      />,
-    );
+    renderPage();
 
-    fireEvent.change(screen.getByLabelText(/question file/i), {
-      target: { value: "/tmp/questions.json" },
+    fireEvent.change(screen.getByLabelText(/content pack file/i), {
+      target: { value: "/tmp/physics.jeepack" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Validate" }));
-    expect(await screen.findByText("rank booster")).toBeInTheDocument();
+
+    expect(await screen.findByText(/2,187 question\(s\)/)).toBeInTheDocument();
+    expect(screen.getByText("10 new")).toBeInTheDocument();
+    expect(screen.getByText("2,966 assets")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Import" }));
 
     await waitFor(() =>
-      expect(importCustomQuestions).toHaveBeenCalledWith("/tmp/questions.json"),
+      expect(importContentPack).toHaveBeenCalledWith("/tmp/physics.jeepack"),
     );
-    expect(await screen.findByText(/imported 1 question/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/imported seed-physics-0\.1\.0/i),
+    ).toBeInTheDocument();
+    expect(onContentChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not render the removed custom question import", () => {
+    renderPage();
+    expect(screen.queryByText(/import questions/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/my questions/i)).not.toBeInTheDocument();
   });
 
   it("shows storage paths and resets a coverage mode with confirmation", async () => {
-    render(
-      <SettingsPage
-        paths={{
-          dataDir: "/tmp/jee-booster",
-        }}
-        meta={{
-          questionCount: 2187,
-        }}
-        error={null}
-      />,
-    );
+    renderPage();
 
     expect(screen.getByText("/tmp/jee-booster")).toBeInTheDocument();
     expect(screen.getByText("2,187")).toBeInTheDocument();

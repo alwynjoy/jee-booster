@@ -104,8 +104,6 @@ pub fn run() {
             commands::list_revision_questions,
             commands::list_weak_chapters,
             commands::reset_coverage,
-            commands::preview_custom_import,
-            commands::import_custom_questions,
             commands::get_settings,
             commands::update_setting,
             commands::export_progress,

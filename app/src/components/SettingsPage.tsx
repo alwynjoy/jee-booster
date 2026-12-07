@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
   AppPaths,
+  ContentPackPreview,
   CoverageProgress,
-  CustomImportPreview,
   Meta,
   Mode,
   Scope,
@@ -12,8 +12,8 @@ import { open } from "@tauri-apps/plugin-dialog";
 import {
   getCoverageProgress,
   getSettings,
-  importCustomQuestions,
-  previewCustomImport,
+  importContentPack,
+  previewContentPack,
   resetCoverage,
 } from "../lib/commands";
 
@@ -43,20 +43,22 @@ export function SettingsPage({
   paths,
   meta,
   error,
+  onContentChanged,
 }: {
   paths: AppPaths | null;
   meta: Meta | null;
   error: string | null;
+  onContentChanged: () => void;
 }) {
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
   const [coverage, setCoverage] = useState<Record<string, CoverageProgress | null>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pendingReset, setPendingReset] = useState<(typeof MODES)[number] | null>(null);
-  const [importPath, setImportPath] = useState("");
-  const [importPreview, setImportPreview] = useState<CustomImportPreview | null>(null);
-  const [importStatus, setImportStatus] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [packPath, setPackPath] = useState("");
+  const [packPreview, setPackPreview] = useState<ContentPackPreview | null>(null);
+  const [packStatus, setPackStatus] = useState<string | null>(null);
+  const [packBusy, setPackBusy] = useState(false);
 
   const loadCoverage = useCallback(() => {
     Promise.all(
@@ -105,66 +107,67 @@ export function SettingsPage({
     }
   };
 
-  const browseImportFile = async () => {
+  const browsePackFile = async () => {
     try {
       const selected = await open({
         multiple: false,
         directory: false,
         filters: [
           {
-            name: "Question files",
-            extensions: ["json", "jsonl", "csv"],
+            name: "Content packs",
+            extensions: ["jeepack"],
           },
         ],
       });
       if (typeof selected === "string") {
-        setImportPath(selected);
-        setImportPreview(null);
-        setImportStatus(null);
+        setPackPath(selected);
+        setPackPreview(null);
+        setPackStatus(null);
       }
     } catch (reason) {
-      setImportStatus(
+      setPackStatus(
         reason instanceof Error ? reason.message : "Could not open the file picker.",
       );
     }
   };
 
-  const validateImport = async () => {
-    setImporting(true);
-    setImportStatus(null);
-    setImportPreview(null);
+  const validatePack = async () => {
+    setPackBusy(true);
+    setPackStatus(null);
+    setPackPreview(null);
     try {
-      const preview = await previewCustomImport(importPath);
-      setImportPreview(preview);
-      setImportStatus(
-        preview.errorCount === 0
-          ? `${preview.validCount} row(s) ready${preview.duplicateCount ? `, ${preview.duplicateCount} duplicate(s) will be skipped` : ""}.`
-          : `${preview.errorCount} row(s) need attention.`,
+      const preview = await previewContentPack(packPath);
+      setPackPreview(preview);
+      setPackStatus(
+        `${preview.questions.toLocaleString()} question(s): ${preview.newQuestions.toLocaleString()} new, ${preview.updatedQuestions.toLocaleString()} updated, ${preview.unchangedQuestions.toLocaleString()} unchanged, ${preview.retiredQuestions.toLocaleString()} retired.`,
       );
     } catch (reason) {
-      setImportStatus(
-        reason instanceof Error ? reason.message : "Could not validate the file.",
+      setPackStatus(
+        reason instanceof Error
+          ? reason.message
+          : "Could not validate the content pack.",
       );
     } finally {
-      setImporting(false);
+      setPackBusy(false);
     }
   };
 
-  const runImport = async () => {
-    if (!importPreview || importPreview.errorCount > 0) return;
-    setImporting(true);
+  const runPackImport = async () => {
+    if (!packPreview) return;
+    setPackBusy(true);
     try {
-      const result = await importCustomQuestions(importPath);
-      setImportStatus(
-        `Imported ${result.imported} question(s); skipped ${result.skippedDuplicates} duplicate(s).`,
+      const result = await importContentPack(packPath);
+      setPackStatus(
+        `Imported ${result.packId} v${result.version}: ${result.newQuestions.toLocaleString()} new, ${result.updatedQuestions.toLocaleString()} updated, ${result.retiredQuestions.toLocaleString()} retired, ${result.assets.toLocaleString()} asset(s).`,
       );
-      setImportPreview(null);
+      setPackPreview(null);
+      onContentChanged();
     } catch (reason) {
-      setImportStatus(
-        reason instanceof Error ? reason.message : "Could not import questions.",
+      setPackStatus(
+        reason instanceof Error ? reason.message : "Could not import the content pack.",
       );
     } finally {
-      setImporting(false);
+      setPackBusy(false);
     }
   };
 
@@ -188,7 +191,7 @@ export function SettingsPage({
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Storage</p>
-              <h2>Application data</h2>
+              <h2>Storage & content</h2>
             </div>
             <span className="status-chip ready">Local only</span>
           </div>
@@ -218,6 +221,84 @@ export function SettingsPage({
           <p className="field-footnote">
             Progress backup is available from the History screen.
           </p>
+
+          <div className="panel-section">
+            <div className="panel-heading">
+              <div>
+                <p className="eyebrow">Content pack</p>
+                <h3>Import content</h3>
+              </div>
+            </div>
+            <p className="muted">
+              Install a `.jeepack` pack to add questions and figures. Matching question
+              IDs are updated, removed IDs are retired, and your progress is kept.
+            </p>
+            <label className="input-field">
+              <span>Content pack file</span>
+              <div className="file-picker-row">
+                <input
+                  type="text"
+                  value={packPath}
+                  placeholder="Choose a .jeepack file"
+                  onChange={(event) => {
+                    setPackPath(event.target.value);
+                    setPackPreview(null);
+                    setPackStatus(null);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => void browsePackFile()}
+                >
+                  Browse…
+                </button>
+              </div>
+            </label>
+            <div className="inline-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-small"
+                disabled={packBusy || !packPath.trim()}
+                onClick={() => void validatePack()}
+              >
+                Validate
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-small"
+                disabled={packBusy || !packPreview || packPreview.questions === 0}
+                onClick={() => void runPackImport()}
+              >
+                {packBusy ? "Importing…" : "Import"}
+              </button>
+            </div>
+            {packStatus && (
+              <p className="success-note" role="status">
+                {packStatus}
+              </p>
+            )}
+            {packPreview && (
+              <div className="import-preview">
+                <div className="import-summary">
+                  <span>{packPreview.questions.toLocaleString()} questions</span>
+                  <span>{packPreview.newQuestions.toLocaleString()} new</span>
+                  <span>{packPreview.updatedQuestions.toLocaleString()} updated</span>
+                  <span>
+                    {packPreview.unchangedQuestions.toLocaleString()} unchanged
+                  </span>
+                  <span>{packPreview.retiredQuestions.toLocaleString()} retired</span>
+                  <span>{packPreview.assets.toLocaleString()} assets</span>
+                </div>
+                <p className="field-footnote">
+                  Pack {packPreview.packId} · v{packPreview.version} ·{" "}
+                  {packPreview.testEligible.toLocaleString()} test-eligible ·{" "}
+                  {packPreview.duplicates.toLocaleString()} duplicates ·{" "}
+                  {packPreview.needsReview.toLocaleString()} need review
+                </p>
+              </div>
+            )}
+          </div>
         </section>
 
         <section className="panel settings-panel">
@@ -263,115 +344,6 @@ export function SettingsPage({
             <p className="success-note" role="status">
               {message}
             </p>
-          )}
-        </section>
-
-        <section className="panel settings-panel import-panel">
-          <div className="panel-heading">
-            <div>
-              <p className="eyebrow">My Questions</p>
-              <h2>Import questions</h2>
-            </div>
-          </div>
-          <p className="muted">
-            Import JSON, JSONL or CSV. Every row must contain at least one explicit mode
-            tag: mini, chapter, custom, rank_booster or practice.
-          </p>
-          <label className="input-field">
-            <span>Question file</span>
-            <div className="file-picker-row">
-              <input
-                type="text"
-                value={importPath}
-                placeholder={paths?.dataDir ? `${paths.dataDir}/questions.json` : ""}
-                onChange={(event) => {
-                  setImportPath(event.target.value);
-                  setImportPreview(null);
-                  setImportStatus(null);
-                }}
-              />
-              <button
-                type="button"
-                className="btn btn-secondary btn-small"
-                onClick={() => void browseImportFile()}
-              >
-                Browse…
-              </button>
-            </div>
-          </label>
-          <div className="inline-actions">
-            <button
-              type="button"
-              className="btn btn-secondary btn-small"
-              disabled={importing || !importPath.trim()}
-              onClick={() => void validateImport()}
-            >
-              Validate
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-small"
-              disabled={
-                importing ||
-                !importPreview ||
-                importPreview.errorCount > 0 ||
-                importPreview.validCount === 0
-              }
-              onClick={() => void runImport()}
-            >
-              {importing ? "Importing…" : "Import"}
-            </button>
-          </div>
-          {importStatus && (
-            <p className="success-note" role="status">
-              {importStatus}
-            </p>
-          )}
-          {importPreview && (
-            <div className="import-preview">
-              <div className="import-summary">
-                <span>{importPreview.validCount} valid</span>
-                <span>{importPreview.errorCount} errors</span>
-                <span>{importPreview.duplicateCount} duplicates</span>
-              </div>
-              <div className="import-rows">
-                {importPreview.rows.map((row) => (
-                  <div
-                    key={row.row}
-                    className={
-                      row.errors.length > 0
-                        ? "import-row invalid"
-                        : row.duplicate
-                          ? "import-row duplicate"
-                          : "import-row"
-                    }
-                  >
-                    <div>
-                      <strong>
-                        Row {row.row} · {row.subject} · {row.chapter}
-                      </strong>
-                      <div className="badge-row">
-                        {row.modes.map((mode) => (
-                          <span key={mode} className="soft-badge">
-                            {mode.replace("_", " ")}
-                          </span>
-                        ))}
-                        {row.duplicate && (
-                          <span className="soft-badge warn">Duplicate</span>
-                        )}
-                      </div>
-                    </div>
-                    {row.errors.length > 0 && (
-                      <ul className="import-errors">
-                        {row.errors.map((error) => (
-                          <li key={error}>{error}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
           )}
         </section>
       </div>

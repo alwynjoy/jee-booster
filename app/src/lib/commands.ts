@@ -471,28 +471,28 @@ export interface BookmarkEntry {
   qno: number | null;
 }
 
-export interface CustomRowResult {
-  row: number;
-  id: string;
-  subject: string;
-  chapter: string;
-  modes: string[];
-  errors: string[];
-  duplicate: boolean;
+export interface ContentPackPreview {
+  packId: string;
+  version: string;
+  questions: number;
+  newQuestions: number;
+  updatedQuestions: number;
+  unchangedQuestions: number;
+  retiredQuestions: number;
+  duplicates: number;
+  needsReview: number;
+  testEligible: number;
+  assets: number;
 }
 
-export interface CustomImportPreview {
-  source: string;
-  rows: CustomRowResult[];
-  validCount: number;
-  errorCount: number;
-  duplicateCount: number;
-}
-
-export interface CustomImportResult {
-  imported: number;
-  skippedDuplicates: number;
-  ids: string[];
+export interface ContentPackImportResult {
+  packId: string;
+  version: string;
+  newQuestions: number;
+  updatedQuestions: number;
+  unchangedQuestions: number;
+  retiredQuestions: number;
+  assets: number;
 }
 
 export interface SettingsSnapshot {
@@ -773,12 +773,12 @@ export function listRevisionQuestions(source: string): Promise<string[]> {
   return call<string[]>("list_revision_questions", { source });
 }
 
-export function previewCustomImport(path: string): Promise<CustomImportPreview> {
-  return call<CustomImportPreview>("preview_custom_import", { path });
+export function previewContentPack(path: string): Promise<ContentPackPreview> {
+  return call<ContentPackPreview>("preview_content_pack", { path });
 }
 
-export function importCustomQuestions(path: string): Promise<CustomImportResult> {
-  return call<CustomImportResult>("import_custom_questions", { path });
+export function importContentPack(path: string): Promise<ContentPackImportResult> {
+  return call<ContentPackImportResult>("import_content_pack", { path });
 }
 
 export function resetCoverage(mode: Mode, scope: Scope): Promise<number> {

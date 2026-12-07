@@ -52,6 +52,7 @@ function App() {
   const [subjects, setSubjects] = useState<SubjectOverview[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [contentVersion, setContentVersion] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -78,7 +79,13 @@ function App() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [contentVersion]);
+
+  const refreshContent = () => {
+    setLoading(true);
+    setError(null);
+    setContentVersion((value) => value + 1);
+  };
 
   return (
     <div className={route === "exam" ? "app-shell exam-mode" : "app-shell"}>
@@ -158,7 +165,12 @@ function App() {
           {route === "mistakes" && <HistoryPage tab="mistakes" paths={paths} />}
           {route === "bookmarks" && <HistoryPage tab="bookmarks" paths={paths} />}
           {route === "settings" && (
-            <SettingsPage paths={paths} meta={meta} error={error} />
+            <SettingsPage
+              paths={paths}
+              meta={meta}
+              error={error}
+              onContentChanged={refreshContent}
+            />
           )}
         </ErrorBoundary>
       </main>
