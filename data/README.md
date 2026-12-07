@@ -26,3 +26,9 @@ JEE_BOOSTER_SEED_PACK=/absolute/path/to/seed.jeepack npm run tauri dev
 ```
 
 Additional packs can be installed from **Settings → Content pack**.
+
+## Credits
+
+The bundled Physics bank is derived from the free curated JEE Physics PYQ set by
+**Eduniti — Physics by Mohit Goenka (IIT Kharagpur)**. Special thanks to Mohit
+Goenka Sir and the Eduniti team.

@@ -533,3 +533,7 @@ A release is accepted when:
 11. Cross-PDF dedupe report has zero unresolved medium/high-similarity clusters; no test can contain two questions from the same cluster.
 12. macOS and Windows installers build successfully.
 13. All unit and integration tests pass in CI, and the manual release QA checklist is completed.
+
+## 22. Credits
+
+The Physics question bank is built from the free curated JEE Physics PYQ set by **Eduniti — Physics by Mohit Goenka (IIT Kharagpur)**. Special thanks to Mohit Goenka Sir and the Eduniti team.

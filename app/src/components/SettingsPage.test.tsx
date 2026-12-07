@@ -136,6 +136,9 @@ describe("SettingsPage", () => {
 
     expect(screen.getByText("/tmp/jee-booster")).toBeInTheDocument();
     expect(screen.getByText("2,187")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Physics question bank curated by Eduniti/i),
+    ).toBeInTheDocument();
     expect(await screen.findByText("font_scale")).toBeInTheDocument();
 
     const resetButtons = await screen.findAllByRole("button", { name: "Reset" });

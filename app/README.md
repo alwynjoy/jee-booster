@@ -169,6 +169,12 @@ app/
 - Frontend tests, Rust tests, lint, typecheck and CI for macOS/Windows
 - Asset-protocol diagnostic in the Home screen
 
+## Credits
+
+The Physics question bank is built from the free curated JEE Physics PYQ set by
+**Eduniti — Physics by Mohit Goenka (IIT Kharagpur)**. Special thanks to Mohit
+Goenka Sir and the Eduniti team.
+
 ## Docs
 
 Project docs live in [`../docs`](../docs).

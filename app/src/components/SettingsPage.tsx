@@ -299,6 +299,10 @@ export function SettingsPage({
               </div>
             )}
           </div>
+
+          <p className="field-footnote">
+            Physics question bank curated by Eduniti — Mohit Goenka Sir.
+          </p>
         </section>
 
         <section className="panel settings-panel">

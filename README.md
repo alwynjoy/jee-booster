@@ -82,6 +82,19 @@ See [data/README.md](data/README.md) for details.
 - [Design overview](docs/02-design-overview.md)
 - [Manual QA checklist](docs/03-manual-qa-checklist.md)
 
+## Credits
+
+The Physics question bank is built from the free curated JEE Physics PYQ set by
+**Eduniti — Physics by Mohit Goenka (IIT Kharagpur)**.
+
+Special thanks to **Mohit Goenka Sir** and the Eduniti team.
+
+- YouTube: [@mohitgoenka99](https://www.youtube.com/@mohitgoenka99)
+- Instagram: [@mohitgoenka_iitkgp](https://www.instagram.com/mohitgoenka_iitkgp/)
+
+The MIT license covers the application code. Question content remains the
+property of Eduniti and the original exam sources.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
