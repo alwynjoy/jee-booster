@@ -219,9 +219,10 @@ describe("BuilderPage", () => {
   it("creates a test from the live preview", async () => {
     render(<BuilderPage mode="mini" />);
 
-    const button = await screen.findByRole("button", { name: /create test/i });
-    await waitFor(() => expect(button).toBeEnabled());
-    fireEvent.click(button);
+    const buttons = await screen.findAllByRole("button", { name: /create test/i });
+    expect(buttons).toHaveLength(2);
+    await waitFor(() => buttons.forEach((button) => expect(button).toBeEnabled()));
+    fireEvent.click(buttons[buttons.length - 1]);
 
     await waitFor(() => {
       expect(createTest).toHaveBeenCalledTimes(1);

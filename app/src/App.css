@@ -919,8 +919,15 @@ select {
 .builder-actions {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.8rem;
   padding-top: 0.8rem;
+}
+
+.builder-actions-top {
+  justify-content: flex-end;
+  padding-top: 0;
+  padding-bottom: 0.4rem;
 }
 
 .builder-actions p {

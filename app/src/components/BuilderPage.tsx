@@ -280,6 +280,11 @@ export function BuilderPage({ mode }: { mode: BuilderMode }) {
     ),
   ).sort((left, right) => right - left);
   const typeOptions = typeOptionsFor(mode);
+  const createDisabled =
+    creating ||
+    !plan ||
+    plan.selectedCount === 0 ||
+    plan.warnings.some((warning) => warning.kind === "noEligible");
 
   return (
     <section className="builder-page">
@@ -296,6 +301,17 @@ export function BuilderPage({ mode }: { mode: BuilderMode }) {
 
       <div className="builder-layout">
         <div className="builder-controls panel">
+          <div className="builder-actions builder-actions-top">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={createDisabled}
+              onClick={start}
+            >
+              {creating ? "Reserving questions…" : "Create test"}
+            </button>
+          </div>
+
           {createError && (
             <div className="alert" role="alert">
               {createError}
@@ -619,20 +635,15 @@ export function BuilderPage({ mode }: { mode: BuilderMode }) {
           </section>
 
           <div className="builder-actions">
+            <p className="muted">The actual paper uses the live preview above.</p>
             <button
               type="button"
               className="btn btn-primary btn-large"
-              disabled={
-                creating ||
-                !plan ||
-                plan.selectedCount === 0 ||
-                plan.warnings.some((warning) => warning.kind === "noEligible")
-              }
+              disabled={createDisabled}
               onClick={start}
             >
               {creating ? "Reserving questions…" : "Create test"}
             </button>
-            <p className="muted">The actual paper uses the live preview above.</p>
           </div>
         </div>
 
