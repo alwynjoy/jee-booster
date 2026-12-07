@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JEE Booster — Manual Review</title>
+<style>
+:root { --bg:#f3f6fb; --card:#fff; --line:#dbe4f0; --text:#142033; --muted:#5b6b85; --blue:#1d5bb8; --blue-bg:#e5efff; --amber:#8a5a00; --amber-bg:#fff6df; --red:#b42318; --red-bg:#fdecea; --green:#0f7a4d; --green-bg:#e6f7ef; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:var(--bg); }
+header { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:16px; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); }
+header h1 { font-size:16px; margin:0 12px 0 0; }
+header .stats { display:flex; gap:10px; color:var(--muted); font-size:12px; }
+header .stats b { color:var(--text); }
+header .spacer { flex:1; }
+select, input, textarea, button { font:inherit; }
+select, input[type=text], textarea { border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:#fff; color:var(--text); }
+button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; cursor:pointer; }
+button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+button.good { background:var(--green); border-color:var(--green); color:#fff; }
+button.danger { background:var(--red-bg); border-color:#f3c7c3; color:var(--red); }
+.layout { display:grid; grid-template-columns:330px minmax(0,1fr); height:calc(100vh - 57px); }
+aside { border-right:1px solid var(--line); background:#fff; overflow:auto; }
+.filters { position:sticky; top:0; background:#fff; padding:10px; border-bottom:1px solid var(--line); display:grid; gap:7px; z-index:2; }
+.filters .row { display:flex; gap:6px; }
+.filters select { flex:1; min-width:0; }
+.list { padding:6px; }
+.item { display:flex; gap:8px; padding:8px 9px; border:1px solid transparent; border-radius:8px; cursor:pointer; font-size:12px; }
+.item:hover { background:#f7f9fc; }
+.item.active { background:var(--blue-bg); border-color:#c9dcff; }
+.item .thumb { width:52px; height:58px; object-fit:cover; border:1px solid var(--line); border-radius:6px; background:#fff; flex:0 0 auto; }
+.item .body { min-width:0; flex:1; }
+.item .id { font-weight:700; font-size:12px; }
+.item .meta { color:var(--muted); margin-top:2px; }
+.badge { display:inline-block; border-radius:999px; padding:1px 6px; font-size:10px; font-weight:700; margin-right:4px; }
+.badge.blue { background:var(--blue-bg); color:var(--blue); }
+.badge.amber { background:var(--amber-bg); color:var(--amber); }
+.badge.red { background:var(--red-bg); color:var(--red); }
+.badge.green { background:var(--green-bg); color:var(--green); }
+.badge.purple { background:#f0ebff; color:#5b3bb5; }
+main { overflow:auto; padding:16px; }
+.editor { display:grid; grid-template-columns:minmax(420px,1.15fr) minmax(360px,.85fr); gap:14px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; }
+.panel h2 { font-size:13px; margin:0 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.page-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.page-tabs button.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+.modebar { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
+.modebar .mode.active { background:var(--blue-bg); border-color:#c9dcff; color:var(--blue); font-weight:700; }
+.page-wrap { position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; user-select:none; }
+.page-wrap img { display:block; width:100%; height:auto; }
+.box { position:absolute; border:2px solid var(--blue); background:rgba(29,91,184,.10); }
+.box.figure { border-color:#d08a00; background:rgba(208,138,0,.10); }
+.box .del { position:absolute; right:-9px; top:-9px; width:18px; height:18px; border-radius:50%; border:1px solid #fff; background:var(--red); color:#fff; font-size:12px; line-height:16px; text-align:center; cursor:pointer; padding:0; }
+.draw-hint { color:var(--muted); font-size:12px; margin:6px 0 0; }
+.preview { width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.figs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.figs img { width:110px; border:1px solid var(--line); border-radius:8px; }
+.field { display:grid; gap:4px; margin-bottom:10px; }
+.field label { font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+.field textarea { min-height:120px; resize:vertical; font-family:ui-monospace,monospace; font-size:12px; }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.opts textarea { min-height:56px; }
+.answerbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.answerbar input { flex:1; min-width:160px; }
+.issues { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.statusline { font-size:12px; color:var(--muted); margin-bottom:8px; }
+.statusline b { color:var(--text); }
+.empty { color:var(--muted); padding:30px; text-align:center; }
+@media (max-width:1000px) { .layout { grid-template-columns:1fr; height:auto; } aside { max-height:300px; } .editor { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>JEE Booster — Manual Review</h1>
+  <div class="stats" id="stats"></div>
+  <div class="spacer"></div>
+  <button onclick="loadList()">Refresh</button>
+</header>
+<div class="layout">
+  <aside>
+    <div class="filters">
+      <div class="row">
+        <select id="filter" onchange="loadList()">
+          <option value="priority">Review priority</option>
+          <option value="crop">Crop issues</option>
+          <option value="figures">With figures</option>
+          <option value="figure_issues">Figure issues</option>
+          <option value="multipage">Multi-page questions</option>
+          <option value="ocr">OCR issues</option>
+          <option value="all">All questions</option>
+        </select>
+        <select id="source" onchange="loadList()">
+          <option value="">All sources</option>
+        </select>
+      </div>
+      <div class="row" style="justify-content:space-between;color:var(--muted);font-size:12px;">
+        <span id="list-count">—</span>
+        <button onclick="prevItem()">←</button>
+        <button onclick="nextItem()">→</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main>
+    <div id="editor" class="empty">Select a question from the queue.</div>
+  </main>
+</div>
+<script>
+let list = [], current = null, activePage = null, mode = "question";
+let regions = [], figures = [], drawing = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function loadStats() {
+  const s = await api("/api/stats");
+  $("stats").innerHTML = `<span>Total <b>${s.total}</b></span><span>OCR <b>${s.needsReview}</b></span><span>Crop <b>${s.cropReview}</b></span><span>Figures <b>${s.figureQuestions}</b></span><span>Fig issues <b>${s.figureReview}</b></span><span>Multi-page <b>${s.multipage}</b></span><span>Reviewed <b>${s.reviewed}</b></span>`;
+}
+
+async function loadList() {
+  const filter = $("filter").value;
+  const source = $("source").value;
+  const data = await api(`/api/questions?filter=${filter}&source=${source}&limit=500`);
+  list = data.items;
+  $("list-count").textContent = `${data.total} questions`;
+  $("list").innerHTML = list.map((q, i) => `
+    <div class="item ${current && current.id === q.id ? 'active' : ''}" onclick="openQuestion('${q.id}')">
+      <img class="thumb" src="${q.sourceImage}?t=1" loading="lazy" />
+      <div class="body">
+        <div class="id">${esc(q.id)} <span class="badge ${q.reviewed ? 'green' : q.ocrStatus !== 'ok' ? 'red' : 'amber'}">${q.reviewed ? 'reviewed' : q.ocrStatus}</span></div>
+        <div class="meta">${esc(q.source)} · Q${q.qno} · ${esc(q.chapter)} · ${esc(q.type)}</div>
+        <div class="meta">${q.spanPages > 1 ? `<span class="badge purple">${q.spanPages} pages</span>` : ""}${q.figureCount ? `<span class="badge blue">fig ${q.figureCount}</span>` : ""}${(q.figureIssues || []).map(x => `<span class="badge amber">${esc(x)}</span>`).join("")}${(q.cropIssues || []).map(x => `<span class="badge amber">${esc(x)}</span>`).join("")} ${(q.issues || []).map(x => `<span class="badge red">${esc(x)}</span>`).join("")}</div>
+      </div>
+    </div>`).join("") || `<div class="empty">No questions in this filter.</div>`;
+  if (current) {
+    const idx = list.findIndex(q => q.id === current.id);
+    if (idx >= 0) $("list").children[idx]?.classList.add("active");
+  }
+}
+
+async function openQuestion(id) {
+  const data = await api(`/api/question/${id}`);
+  current = data.question;
+  current.chapters = data.chapters;
+  current.pageUrls = data.pageUrls;
+  current.figureUrls = data.figureUrls;
+  regions = JSON.parse(JSON.stringify(current.regions || []));
+  figures = JSON.parse(JSON.stringify(current.figure_boxes || []));
+  activePage = Object.keys(data.pageUrls).map(Number)[0];
+  mode = "question";
+  renderEditor();
+  loadList();
+}
+
+function pageList() {
+  return Object.keys(current.pageUrls || {}).map(Number).sort((a,b)=>a-b);
+}
+
+function renderEditor() {
+  const pages = pageList();
+  const cropIssues = current.crop_issues || [];
+  const ocrIssues = current.issues || [];
+  $("editor").className = "";
+  $("editor").innerHTML = `
+  <div class="statusline">
+    <b>${esc(current.id)}</b> · ${esc(current.source)} · Q${current.qno} · ${esc(current.chapter)} · ${esc(current.type)}
+    <span class="badge ${current.reviewed ? 'green' : 'amber'}">${current.reviewed ? 'reviewed' : current.ocr_status}</span>
+    ${current.duplicate_of ? `<span class="badge red">duplicate of ${esc(current.duplicate_of)}</span>` : ""}
+  </div>
+  <div class="issues">${cropIssues.map(x=>`<span class="badge amber">${esc(x)}</span>`).join("")}${ocrIssues.map(x=>`<span class="badge red">${esc(x)}</span>`).join("")}</div>
+  <div class="editor">
+    <section class="panel">
+      <h2>Page & crop</h2>
+      <div class="page-tabs">${pages.map(p=>`<button class="${p===activePage?'active':''}" onclick="setPage(${p})">Page ${p}</button>`).join("")}</div>
+      <div class="modebar">
+        <button class="mode ${mode==='question'?'active':''}" onclick="setMode('question')">Question crop</button>
+        <button class="mode ${mode==='figure'?'active':''}" onclick="setMode('figure')">Figure crop</button>
+        <button class="danger" onclick="clearPage()">Clear page boxes</button>
+      </div>
+      <div class="page-wrap" id="page-wrap">
+        <img id="page-img" src="${current.pageUrls[activePage]}" draggable="false" />
+        <div id="boxes"></div>
+      </div>
+      <p class="draw-hint">Drag on the page to draw a ${mode} box. Click × on a box to delete it.</p>
+      <h2 style="margin-top:14px">Current source crop</h2>
+      <img class="preview" id="source-preview" src="/api/asset/${current.source_image}?t=${Date.now()}" />
+      ${current.figureUrls && current.figureUrls.length ? `<h2 style="margin-top:14px">Figures</h2><div class="figs">${current.figureUrls.map(u=>`<img src="${u}?t=${Date.now()}">`).join("")}</div>` : ""}
+    </section>
+    <section class="panel">
+      <h2>Question text</h2>
+      <div class="field"><label>Stem (Markdown/LaTeX)</label><textarea id="stem">${esc(current.stem_md)}</textarea></div>
+      <div class="opts">
+        ${["A","B","C","D"].map(l=>`<div class="field"><label>Option ${l}</label><textarea id="opt${l}">${esc(current.options[l] || "")}</textarea></div>`).join("")}
+      </div>
+      <div class="field"><label>Type</label><select id="type">${["mcq","msq","numerical"].map(t=>`<option value="${t}" ${t===current.type?'selected':''}>${t}</option>`).join("")}</select></div>
+      <div class="field"><label>Answer raw</label><input type="text" id="answer" value="${esc((current.answer && current.answer.raw) || "")}" /></div>
+      <div class="field"><label>Chapter</label><select id="chapter">${current.chapters.filter((c,i,a)=>a.findIndex(x=>x.slug===c.slug)===i).map(c=>`<option value="${esc(c.display)}" ${c.display===current.chapter_display?'selected':''}>${esc(c.display)}</option>`).join("")}</select></div>
+      <div class="field"><label>Written solution</label><textarea id="solution">${esc(current.solution_md || "")}</textarea></div>
+      <div class="actions">
+        <button class="primary" onclick="save(false)">Save</button>
+        <button class="good" onclick="save(true)">Approve & next</button>
+        <button onclick="nextItem()">Skip →</button>
+      </div>
+    </section>
+  </div>`;
+  $("page-img").addEventListener("load", renderBoxes);
+  renderBoxes();
+}
+
+function setPage(p) { activePage = p; renderEditor(); }
+function setMode(m) { mode = m; renderEditor(); }
+
+function activeBoxes() { return mode === "question" ? regions : figures; }
+
+function renderBoxes() {
+  const wrap = $("page-wrap");
+  if (!wrap) return;
+  const img = $("page-img");
+  const rect = img.getBoundingClientRect();
+  if (!rect.width) return;
+  const boxes = $("boxes");
+  boxes.innerHTML = "";
+  const items = activeBoxes().filter(b => b.page === activePage);
+  items.forEach((item, idx) => {
+    const b = item.box;
+    const div = document.createElement("div");
+    div.className = "box" + (mode === "figure" ? " figure" : "");
+    div.style.left = (b[0] * 100) + "%";
+    div.style.top = (b[1] * 100) + "%";
+    div.style.width = ((b[2]-b[0]) * 100) + "%";
+    div.style.height = ((b[3]-b[1]) * 100) + "%";
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "×";
+    del.onclick = (e) => { e.stopPropagation(); activeBoxes().splice(activeBoxes().indexOf(item), 1); renderBoxes(); };
+    div.appendChild(del);
+    boxes.appendChild(div);
+  });
+}
+
+function pagePoint(evt) {
+  const img = $("page-img");
+  const rect = img.getBoundingClientRect();
+  return {
+    x: Math.min(1, Math.max(0, (evt.clientX - rect.left) / rect.width)),
+    y: Math.min(1, Math.max(0, (evt.clientY - rect.top) / rect.height)),
+    rect
+  };
+}
+
+document.addEventListener("mousedown", (e) => {
+  const wrap = e.target.closest("#page-wrap");
+  if (!wrap || e.target.closest(".del")) return;
+  e.preventDefault();
+  const p = pagePoint(e);
+  drawing = { x0: p.x, y0: p.y, rect: p.rect };
+});
+document.addEventListener("mousemove", (e) => {
+  if (!drawing) return;
+  const p = pagePoint(e);
+  let x0 = Math.min(drawing.x0, p.x), x1 = Math.max(drawing.x0, p.x);
+  let y0 = Math.min(drawing.y0, p.y), y1 = Math.max(drawing.y0, p.y);
+  const boxes = $("boxes"); if (!boxes) return;
+  boxes.querySelectorAll(".drawing").forEach(n => n.remove());
+  const div = document.createElement("div");
+  div.className = "box drawing" + (mode === "figure" ? " figure" : "");
+  div.style.left = (x0*100)+"%"; div.style.top = (y0*100)+"%";
+  div.style.width = ((x1-x0)*100)+"%"; div.style.height = ((y1-y0)*100)+"%";
+  boxes.appendChild(div);
+});
+document.addEventListener("mouseup", (e) => {
+  if (!drawing) return;
+  const p = pagePoint(e);
+  let x0 = Math.min(drawing.x0, p.x), x1 = Math.max(drawing.x0, p.x);
+  let y0 = Math.min(drawing.y0, p.y), y1 = Math.max(drawing.y0, p.y);
+  drawing = null;
+  if (x1 - x0 < 0.01 || y1 - y0 < 0.01) { renderBoxes(); return; }
+  activeBoxes().push({ page: activePage, box: [x0, y0, x1, y1], caption: "" });
+  renderBoxes();
+});
+
+function clearPage() {
+  const keep = activeBoxes().filter(b => b.page !== activePage);
+  if (mode === "question") regions = keep; else figures = keep;
+  renderBoxes();
+}
+
+async function save(approve) {
+  const payload = {
+    stem_md: $("stem").value,
+    options: { A: $("optA").value, B: $("optB").value, C: $("optC").value, D: $("optD").value },
+    type: $("type").value,
+    answer_raw: $("answer").value,
+    chapter_display: $("chapter").value,
+    solution_md: $("solution").value,
+    regions, figure_boxes: figures,
+    approved: approve
+  };
+  const data = await api(`/api/question/${current.id}`, {
+    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+  });
+  current = data.question;
+  regions = JSON.parse(JSON.stringify(current.regions || []));
+  figures = JSON.parse(JSON.stringify(current.figure_boxes || []));
+  await loadStats(); await loadList();
+  if (approve) nextItem(); else renderEditor();
+}
+
+function nextItem() {
+  if (!list.length) return;
+  const idx = list.findIndex(q => q.id === current?.id);
+  const next = list[(idx + 1) % list.length];
+  if (next) openQuestion(next.id);
+}
+function prevItem() {
+  if (!list.length) return;
+  const idx = list.findIndex(q => q.id === current?.id);
+  const prev = list[(idx - 1 + list.length) % list.length];
+  if (prev) openQuestion(prev.id);
+}
+
+async function init() {
+  await loadStats();
+  const meta = await api("/api/questions?filter=all&limit=1");
+  const sources = [...new Set((await api("/api/questions?filter=all&limit=5000")).items.map(q => q.source))].sort();
+  $("source").innerHTML = `<option value="">All sources</option>` + sources.map(s => `<option>${s}</option>`).join("");
+  await loadList();
+}
+init();
+</script>
+</body>
+</html>

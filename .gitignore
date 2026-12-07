@@ -1,0 +1,26 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# App build output
+app/node_modules/
+app/target/
+app/dist/
+app/coverage/
+
+# Private source material and generated content
+qbank/
+data/*
+!data/README.md
+
+# Internal process documents
+docs/03-implementation-plan.md
+docs/06-manual-review-guide.md
+docs/phase-reviews/

@@ -1,0 +1,15 @@
+[package]
+name = "jee-booster-core"
+version = "0.1.0"
+description = "Core domain and SQLite layer for JEE Booster"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+tempfile = "3"
+csv = "1"
