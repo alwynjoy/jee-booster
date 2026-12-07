@@ -60,16 +60,19 @@ python -m pytest tools/tests -q
 
 ## Content
 
-JEE PDFs, OCR caches, extracted questions and generated images are not included
-in this repository because they are copyrighted or large generated artifacts.
+`data/seed.jeepack` is included and bundled into the app. It contains the
+generated Physics question bank: 2,187 questions across 33 chapters, 12 sources
+and 779 figures, imported into SQLite on first launch.
 
-The app builds without them and starts with an empty bank. To use a local content pack:
+Source PDFs (`qbank/`), OCR caches and intermediate extraction output are not
+included because they are copyrighted or large pipeline artifacts.
+
+You can add your own questions from **Settings → Import questions**, or point the
+app at an alternative pack:
 
 ```bash
 JEE_BOOSTER_SEED_PACK=/absolute/path/to/seed.jeepack npm run tauri dev
 ```
-
-You can also add your own questions from **Settings → Import questions**.
 
 See [data/README.md](data/README.md) for details.
 

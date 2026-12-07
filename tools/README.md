@@ -5,10 +5,11 @@ packs consumed by the app.
 
 ## Source material
 
-The pipeline reads copyrighted JEE PDFs from `qbank/` and writes generated
-content to `data/`. Neither directory is part of this repository, so the
-pipeline commands below only work when you have the source material locally.
-Tests that need the PDFs are skipped automatically when it is absent.
+The pipeline reads copyrighted JEE PDFs from `qbank/` and writes intermediate
+output to `data/`. `qbank/` and the intermediate files are not part of this
+repository, so the pipeline commands below only work when you have the source
+material locally. `data/seed.jeepack` is committed and is the pack bundled into
+the app. Tests that need the PDFs are skipped automatically when they are absent.
 
 ## Environment
 

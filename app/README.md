@@ -14,7 +14,7 @@ Offline Tauri desktop application for JEE Physics CBT and practice.
 
 ## Content
 
-A local `seed.jeepack` can be imported into SQLite at launch. The public repository does not bundle the copyrighted content pack; supply one with `JEE_BOOSTER_SEED_PACK`. The import is transactional, validates asset paths and dedupe references, and is skipped when the content version is already current. It can be previewed/imported through:
+A `seed.jeepack` is bundled with the app and imported into SQLite at launch. The import is transactional, validates asset paths and dedupe references, and is skipped when the content version is already current. It can be previewed/imported through:
 
 - `preview_content_pack`
 - `import_content_pack`

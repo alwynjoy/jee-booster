@@ -19,6 +19,7 @@ app/coverage/
 qbank/
 data/*
 !data/README.md
+!data/seed.jeepack
 
 # Internal process documents
 docs/03-implementation-plan.md
